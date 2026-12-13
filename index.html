@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#04060e" />
+  <title>Altitude Campus ERP — Cybernetic Smart Campus Architecture</title>
+  <meta name="description" content="Altitude Campus ERP by Obsidian Tech: 14+ academic modules, 14 automated PDF engines, real-time Firebase Firestore sync, Web Portal &amp; Android APK." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <style>
+    :root {
+      --bg: #040914;
+      --bg-elev: #0a1428;
+      --card: rgba(12, 22, 44, 0.82);
+      --ink: #f0f9ff;
+      --ink-muted: #94a3b8;
+      --emerald: #38bdf8;
+      --violet: #7dd3fc;
+      --plasma: #0ea5e9;
+      --line: rgba(56, 189, 248, 0.2);
+      --line-strong: rgba(125, 211, 252, 0.45);
+      --glow: 0 0 24px rgba(56, 189, 248, 0.52), 0 0 48px rgba(125, 211, 252, 0.28);
+      --gutter: clamp(18px, 4.5vw, 56px);
+      --nav-h: clamp(64px, 6vw, 76px);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f0f9ff;
+      --bg-elev: #e0f2fe;
+      --card: rgba(255, 255, 255, 0.92);
+      --ink: #0c4a6e;
+      --ink-muted: #0369a1;
+      --emerald: #0284c7;
+      --violet: #38bdf8;
+      --plasma: #0ea5e9;
+      --line: rgba(2, 132, 199, 0.18);
+      --line-strong: rgba(2, 132, 199, 0.38);
+      --glow: 0 0 18px rgba(56, 189, 248, 0.32);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg); color: var(--ink);
+      overflow-x: hidden; line-height: 1.6;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    /* Full-Viewport Fluid Wave Particle Matrix */
+    #waveMatrix { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0.72; }
+    html[data-theme="light"] #waveMatrix { opacity: 0.28; }
+
+    /* Cybernetic Navbar */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      height: calc(var(--nav-h) + env(safe-area-inset-top));
+      padding: env(safe-area-inset-top) var(--gutter) 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    }
+    .scroll-line { position: absolute; bottom: -1px; left: 0; height: 2px; width: 0%; background: linear-gradient(90deg, var(--emerald), var(--violet), var(--plasma)); }
+
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-family: 'Sora', sans-serif; font-weight: 700; font-size: clamp(0.92rem, 1.8vw, 1.08rem); letter-spacing: 0.02em; }
+    .brand-hex {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--emerald), var(--violet));
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.82rem;
+      box-shadow: var(--glow);
+    }
+
+    .top-nav { display: flex; align-items: center; gap: 22px; }
+    .top-nav a {
+      text-decoration: none; color: var(--ink-muted); font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; transition: color 0.2s ease;
+    }
+    .top-nav a:hover { color: var(--emerald); }
+
+    .top-meta { display: flex; align-items: center; gap: 8px; }
+    .cyber-btn {
+      background: transparent; border: 1px solid var(--line-strong); color: var(--ink);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; padding: 7px 13px;
+      border-radius: 8px; cursor: pointer; transition: all 0.2s ease; text-decoration: none;
+    }
+    .cyber-btn:hover { background: var(--emerald); border-color: var(--emerald); color: #04060e; font-weight: 600; }
+    .hamburger-btn { display: none; }
+
+    .drawer-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.68); z-index: 190; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
+    .drawer-bg.open { opacity: 1; pointer-events: auto; }
+    .drawer {
+      position: fixed; top: 0; right: 0; bottom: 0; width: min(300px, 84vw);
+      background: var(--bg-elev); border-left: 1px solid var(--line-strong);
+      z-index: 200; padding: calc(24px + env(safe-area-inset-top)) 24px 32px;
+      display: flex; flex-direction: column; gap: 16px;
+      transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer a { text-decoration: none; color: var(--ink); font-family: 'Sora', sans-serif; font-size: 1.25rem; font-weight: 700; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+
+    .section { padding: clamp(56px, 8vw, 108px) var(--gutter); border-bottom: 1px solid var(--line); max-width: 1320px; margin: 0 auto; }
+    .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--emerald); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+    .eyebrow::before { content: "//"; color: var(--violet); font-weight: 700; }
+    .sec-title { font-family: 'Sora', sans-serif; font-size: clamp(1.8rem, 3.8vw, 3rem); font-weight: 800; line-height: 1.12; margin-bottom: 24px; letter-spacing: -0.025em; }
+
+    /* Hero */
+    .hero {
+      padding: calc(var(--nav-h) + env(safe-area-inset-top) + clamp(32px, 5vw, 68px)) var(--gutter) clamp(48px, 6vw, 84px);
+      max-width: 1320px; margin: 0 auto; border-bottom: 1px solid var(--line);
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(28px, 4vw, 52px); align-items: center;
+    }
+    .status-chip {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 6px;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid var(--line-strong);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: var(--emerald); margin-bottom: 18px;
+    }
+    .hero-h1 {
+      font-family: 'Sora', sans-serif; font-weight: 800;
+      font-size: clamp(2.2rem, 4.8vw, 4.3rem); line-height: 1.06; letter-spacing: -0.03em; margin-bottom: 16px;
+    }
+    .hero-h1 span {
+      background: linear-gradient(90deg, var(--emerald), var(--violet), var(--plasma), var(--emerald));
+      background-size: 200% auto;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      animation: skyFlow 4.5s linear infinite;
+    }
+    @keyframes skyFlow { to { background-position: 200% center; } }
+    .hero-desc { color: var(--ink-muted); max-width: 54ch; margin-bottom: 26px; font-size: 1.02rem; }
+
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn-cyber-primary {
+      display: inline-flex; align-items: center; gap: 8px; padding: 13px 26px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--emerald), var(--plasma)); color: #04060e; text-decoration: none;
+      font-weight: 700; font-size: 0.94rem; border: none; box-shadow: var(--glow); cursor: pointer; transition: transform 0.2s ease;
+    }
+    .btn-cyber-primary:hover { transform: translateY(-2px) scale(1.02); }
+    .btn-cyber-sec {
+      display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 10px;
+      background: var(--card); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 0.94rem;
+      border: 1px solid var(--line-strong); cursor: pointer; transition: all 0.2s ease;
+    }
+    .btn-cyber-sec:hover { border-color: var(--violet); transform: translateY(-2px); }
+
+    /* Interactive 3D Module Constellation Stage */
+    .constellation-box {
+      width: 100%; height: clamp(300px, 38vw, 420px); border-radius: 18px;
+      border: 1px solid var(--line-strong);
+      background: radial-gradient(circle at center, rgba(16, 185, 129, 0.14), rgba(139, 92, 246, 0.08) 55%, transparent 80%);
+      position: relative; overflow: hidden; cursor: grab; touch-action: none;
+    }
+    .constellation-box:active { cursor: grabbing; }
+    #erpNodes3d { width: 100%; height: 100%; display: block; }
+    .hud-tag {
+      position: absolute; bottom: 12px; left: 12px; padding: 5px 10px; border-radius: 6px;
+      background: rgba(4, 6, 14, 0.78); border: 1px solid var(--line-strong);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--emerald); pointer-events: none;
+    }
+
+    /* Animated Telemetry Stats */
+    .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .stat-card {
+      padding: 22px; border-radius: 12px; background: var(--card); border: 1px solid var(--line);
+      position: relative; overflow: hidden;
+    }
+    .stat-val { font-family: 'Sora', sans-serif; font-size: 2.3rem; font-weight: 800; color: var(--emerald); line-height: 1; }
+    .stat-lbl { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--ink-muted); margin-top: 8px; }
+
+    /* Cybernetic Laser-Scan Cards */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(16px, 2.2vw, 24px); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(16px, 2.2vw, 24px); }
+
+    .cyber-card {
+      position: relative; background: var(--card); border: 1px solid var(--line);
+      border-radius: 12px; padding: clamp(20px, 2.5vw, 26px);
+      backdrop-filter: blur(14px); overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .cyber-card::after {
+      content: ""; position: absolute; left: 0; right: 0; top: -100%; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--emerald), var(--plasma), transparent);
+      box-shadow: 0 0 14px var(--emerald); opacity: 0; pointer-events: none;
+    }
+    .cyber-card:hover { transform: translateY(-4px); border-color: var(--emerald); box-shadow: 0 14px 36px rgba(16, 185, 129, 0.16); }
+    .cyber-card:hover::after { opacity: 1; animation: scanDown 0.85s ease forwards; }
+    @keyframes scanDown { from { top: 0%; } to { top: 100%; opacity: 0; } }
+
+    .cyber-card h3 { font-family: 'Sora', sans-serif; font-size: 1.12rem; font-weight: 700; margin-bottom: 8px; color: var(--ink); }
+    .cyber-card p { color: var(--ink-muted); font-size: 0.9rem; }
+
+    .tab-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .tab-btn {
+      padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line-strong);
+      background: transparent; color: var(--ink-muted); font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem; cursor: pointer; transition: all 0.2s ease;
+    }
+    .tab-btn.active, .tab-btn:hover { background: var(--emerald); color: #04060e; border-color: var(--emerald); font-weight: 700; }
+
+    .role-panel { padding: clamp(22px, 3vw, 34px); border-radius: 14px; background: var(--bg-elev); border: 1px solid var(--line-strong); }
+    .pill { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; padding: 4px 10px; border-radius: 6px; background: rgba(139, 92, 246, 0.16); border: 1px solid rgba(139, 92, 246, 0.4); color: var(--ink); margin: 4px 6px 0 0; }
+
+    .shot-card { cursor: pointer; padding: 14px; }
+    .shot-img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); margin-bottom: 12px; display: block; transition: transform 0.3s ease; }
+    .shot-card:hover .shot-img { transform: scale(1.03); }
+    .lb-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); backdrop-filter: blur(8px); z-index: 950; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .lb-bg.open { display: flex; }
+    .lb-img { max-width: 92vw; max-height: 82vh; border-radius: 12px; border: 1px solid var(--line-strong); box-shadow: var(--glow); }
+
+    .sky-tap-ring {
+      position: fixed; width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid var(--emerald); box-shadow: var(--glow);
+      pointer-events: none; z-index: 920; transform: translate(-50%, -50%) scale(0.2);
+      animation: skyTap 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes skyTap { to { transform: translate(-50%, -50%) scale(4.2); opacity: 0; } }
+
+    /* Staggered Slide-In Reveal */
+    .cyber-reveal { opacity: 0; transform: translateX(-22px); transition: opacity 0.55s ease, transform 0.6s cubic-bezier(0.16,1,0.3,1); }
+    .cyber-reveal.in { opacity: 1; transform: translateX(0); }
+
+    .footer { max-width: 1320px; margin: 0 auto; padding: 28px var(--gutter) calc(32px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--ink-muted); }
+
+    @media (max-width: 960px) {
+      .hero, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .stats-bar { grid-template-columns: repeat(2, 1fr); }
+      .top-nav { display: none; }
+      .hamburger-btn { display: inline-flex; }
+    }
+    @media (max-width: 520px) {
+      .stats-bar { grid-template-columns: 1fr 1fr; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="waveMatrix" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <a href="#top" class="brand">
+      <span class="brand-hex">AC</span>
+      <span>ALTITUDE CAMPUS ERP</span>
+    </a>
+    <nav class="top-nav" aria-label="Primary Navigation">
+      <a href="#telemetry">Telemetry</a>
+      <a href="#modules">14 Modules</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#roles">Role Matrix</a>
+      <a href="#architecture">Architecture</a>
+    </nav>
+    <div class="top-meta">
+      <a href="ayan-portfolio.html" class="cyber-btn">Founder</a>
+      <button class="cyber-btn" onclick="toggleTheme()">Theme</button>
+      <button class="cyber-btn hamburger-btn" onclick="toggleDrawer(true)">Menu</button>
+    </div>
+    <div class="scroll-line" id="scrollLine"></div>
+  </header>
+
+  <div class="drawer-bg" id="drawerBg" onclick="toggleDrawer(false)"></div>
+  <aside class="drawer" id="drawer">
+    <button class="cyber-btn" style="align-self:flex-end;" onclick="toggleDrawer(false)">Close</button>
+    <a href="#telemetry" onclick="toggleDrawer(false)">Telemetry</a>
+    <a href="#modules" onclick="toggleDrawer(false)">14 Modules</a>
+    <a href="#screenshots" onclick="toggleDrawer(false)">Screenshots</a>
+    <a href="#roles" onclick="toggleDrawer(false)">Role Matrix</a>
+    <a href="#architecture" onclick="toggleDrawer(false)">Architecture</a>
+    <a href="ayan-portfolio.html">Founder Portfolio</a>
+  </aside>
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div>
+      <div class="status-chip">SYSTEM ONLINE • ALTITUDE CAMPUS ERP v2.0</div>
+      <h1 class="hero-h1">Cybernetic <span>Altitude Campus ERP</span> Operating System.</h1>
+      <p class="hero-desc">
+        <strong>Altitude Campus ERP</strong> unites 14 real-time academic &amp; financial modules, 14 automated PDF engines, multi-role Firestore security, a Web Portal, and a native Android APK.
+      </p>
+      <div class="cta-row">
+        <a href="mailto:ayanshamsi99072@gmail.com?subject=Altitude%20Campus%20ERP%20Demo%20Request" class="btn-cyber-primary">Request for Demo →</a>
+        <a href="#modules" class="btn-cyber-sec">Explore 14 Modules ↓</a>
+      </div>
+    </div>
+    <div class="constellation-box" id="constellationBox">
+      <canvas id="erpNodes3d" aria-label="Interactive 14-Node 3D Module Constellation"></canvas>
+      <div class="hud-tag">14-NODE 3D SYNC CORE • DRAG TO ORBIT</div>
+    </div>
+  </section>
+
+  <!-- TELEMETRY -->
+  <section class="section" id="telemetry">
+    <div class="eyebrow">01 / Live Telemetry</div>
+    <h2 class="sec-title">Engineered for Campus Scale</h2>
+    <div class="stats-bar">
+      <div class="stat-card"><div class="stat-val count-up" data-target="14" data-suffix="+">0</div><div class="stat-lbl">INTEGRATED MODULES</div></div>
+      <div class="stat-card"><div class="stat-val count-up" data-target="14" data-suffix="">0</div><div class="stat-lbl">AUTOMATED PDF ENGINES</div></div>
+      <div class="stat-card"><div class="stat-val count-up" data-target="4" data-suffix=" Roles">0</div><div class="stat-lbl">ADMIN • TEACHER • STUDENT • PARENT</div></div>
+      <div class="stat-card"><div class="stat-val count-up" data-target="50" data-prefix="< " data-suffix="ms">0</div><div class="stat-lbl">FIRESTORE SYNC LATENCY</div></div>
+    </div>
+  </section>
+
+  <!-- 14 MODULES -->
+  <section class="section" id="modules">
+    <div class="eyebrow">02 / Module Matrix</div>
+    <h2 class="sec-title">14 Synchronized Modules</h2>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="filterMods('all', this)">All 14</button>
+      <button class="tab-btn" onclick="filterMods('academic', this)">Academic</button>
+      <button class="tab-btn" onclick="filterMods('admin', this)">Finance &amp; Admin</button>
+      <button class="tab-btn" onclick="filterMods('comm', this)">Communication</button>
+    </div>
+    <div class="grid-3">
+      <div class="cyber-card mod-card" data-cat="academic"><h3>01. Admissions</h3><p>Digital enrollment, class assignment, ID generation, and instant student profile sync.</p></div>
+      <div class="cyber-card mod-card" data-cat="academic"><h3>02. Smart Attendance</h3><p>One-tap daily attendance with class isolation, real-time alerts, and monthly PDF logs.</p></div>
+      <div class="cyber-card mod-card" data-cat="academic"><h3>03. Timetable Engine</h3><p>Dynamic period allocation for faculty and students with conflict-free updates.</p></div>
+      <div class="cyber-card mod-card" data-cat="academic"><h3>04. Homework Portal</h3><p>Class-scoped homework publishing, submission tracking, and deadline notifications.</p></div>
+      <div class="cyber-card mod-card" data-cat="academic"><h3>05. Exams &amp; Marks</h3><p>Automated grade calculation, subject marks entry, and printable report card PDFs.</p></div>
+      <div class="cyber-card mod-card" data-cat="admin"><h3>06. Fee &amp; Billing</h3><p>Fee structure setup, receipt generation, due tracking, and financial PDF reports.</p></div>
+      <div class="cyber-card mod-card" data-cat="admin"><h3>07. Staff &amp; Payroll</h3><p>Faculty directory, role assignment, salary slips, and staff attendance tracking.</p></div>
+      <div class="cyber-card mod-card" data-cat="admin"><h3>08. Transport Routes</h3><p>Bus route mapping, vehicle metadata, and student transport allocation.</p></div>
+      <div class="cyber-card mod-card" data-cat="admin"><h3>09. Library &amp; Assets</h3><p>Book cataloging, issue/return logs, and campus inventory tracking.</p></div>
+      <div class="cyber-card mod-card" data-cat="comm"><h3>10. Live Notices</h3><p>Instant school-wide and class-targeted announcements synced across all devices.</p></div>
+      <div class="cyber-card mod-card" data-cat="comm"><h3>11. Parent Connect</h3><p>Direct feedback channel keeping parents updated on attendance and grades.</p></div>
+      <div class="cyber-card mod-card" data-cat="comm"><h3>12. Alert Engine</h3><p>Real-time notification triggers for fee dues, homework, and exam schedules.</p></div>
+      <div class="cyber-card mod-card" data-cat="academic"><h3>13. Study Material</h3><p>Organized subject resources and syllabus progress tracking per class.</p></div>
+      <div class="cyber-card mod-card" data-cat="admin"><h3>14. 14-in-1 PDF Suite</h3><p>Instant client-side &amp; Android PDF exports for receipts, ID cards, and marksheets.</p></div>
+    </div>
+  </section>
+
+  <!-- SCREENSHOTS (APP & WEB APP) -->
+  <section class="section" id="screenshots">
+    <div class="eyebrow">02B / Live Previews</div>
+    <h2 class="sec-title">App &amp; Web Portal Screenshots</h2>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="filterShots('all', this)">All Screens</button>
+      <button class="tab-btn" onclick="filterShots('app', this)">Android App</button>
+      <button class="tab-btn" onclick="filterShots('web', this)">Web App</button>
+    </div>
+    <div class="grid-3">
+      <div class="cyber-card shot-card" data-shot="app" onclick="zoomShot(this)">
+        <img class="shot-img" src="https://gen-lang-client-0833729473.web.app/assets/app_admin_suite.png" onerror="this.src='assets/app_admin_suite.png'" loading="lazy" alt="Altitude Campus Admin Suite App" />
+        <h3>Admin Command Suite</h3><p>Android App • School-wide analytics &amp; controls</p>
+      </div>
+      <div class="cyber-card shot-card" data-shot="app" onclick="zoomShot(this)">
+        <img class="shot-img" src="https://gen-lang-client-0833729473.web.app/assets/app_teacher_gradebook.png" onerror="this.src='assets/app_teacher_gradebook.png'" loading="lazy" alt="Teacher Gradebook App" />
+        <h3>Teacher Gradebook</h3><p>Android App • Marks entry &amp; attendance</p>
+      </div>
+      <div class="cyber-card shot-card" data-shot="app" onclick="zoomShot(this)">
+        <img class="shot-img" src="https://gen-lang-client-0833729473.web.app/assets/app_student_marksheet.png" onerror="this.src='assets/app_student_marksheet.png'" loading="lazy" alt="Student Marksheet App" />
+        <h3>Student Marksheet</h3><p>Android App • Report cards &amp; timetable</p>
+      </div>
+      <div class="cyber-card shot-card" data-shot="web" onclick="zoomShot(this)">
+        <img class="shot-img" src="https://gen-lang-client-0833729473.web.app/assets/app_parent_portal.png" onerror="this.src='assets/app_parent_portal.png'" loading="lazy" alt="Parent Web Portal" />
+        <h3>Parent Web Portal</h3><p>Web App • Live attendance &amp; progress sync</p>
+      </div>
+      <div class="cyber-card shot-card" data-shot="web" onclick="zoomShot(this)">
+        <img class="shot-img" src="https://gen-lang-client-0833729473.web.app/assets/app_accounts_ledger.png" onerror="this.src='assets/app_accounts_ledger.png'" loading="lazy" alt="Accounts & Fee Ledger Web App" />
+        <h3>Accounts &amp; Fee Ledger</h3><p>Web App • Billing, dues &amp; financial logs</p>
+      </div>
+      <div class="cyber-card shot-card" data-shot="web" onclick="zoomShot(this)">
+        <img class="shot-img" src="https://gen-lang-client-0833729473.web.app/assets/app_pdf_center.png" onerror="this.src='assets/app_pdf_center.png'" loading="lazy" alt="14-in-1 PDF Generator Center" />
+        <h3>14-in-1 PDF Center</h3><p>Web App • Instant report &amp; receipt exports</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROLE MATRIX -->
+  <section class="section" id="roles">
+    <div class="eyebrow">03 / Access Control</div>
+    <h2 class="sec-title">Isolated Role Workspaces</h2>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="showRole('admin', this)">Admin</button>
+      <button class="tab-btn" onclick="showRole('teacher', this)">Teacher</button>
+      <button class="tab-btn" onclick="showRole('student', this)">Student</button>
+      <button class="tab-btn" onclick="showRole('parent', this)">Parent</button>
+    </div>
+    <div class="role-panel">
+      <h3 id="roleTitle" style="font-family:'Sora',sans-serif; font-size:1.45rem; font-weight:700; margin-bottom:8px; color:var(--emerald);">Principal / School Admin</h3>
+      <p id="roleDesc" style="color:var(--ink-muted); margin-bottom:14px;">Full campus command center with live analytics, fee ledgers, staff management, class creation, and hardened Firestore security rules.</p>
+      <div id="rolePills">
+        <span class="pill">Full ERP Control</span><span class="pill">Fee &amp; Payroll</span><span class="pill">14 PDF Exports</span><span class="pill">Firestore Rules Enforced</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section class="section" id="architecture">
+    <div class="eyebrow">04 / Core Architecture</div>
+    <h2 class="sec-title">Cross-Platform Infrastructure</h2>
+    <div class="grid-3">
+      <div class="cyber-card"><h3>Android Native APK</h3><p>Kotlin + Jetpack Compose + Material 3 built for fast offline-ready campus operations.</p></div>
+      <div class="cyber-card"><h3>Cloud Firestore Sync</h3><p>Real-time multi-device listeners with strict role &amp; class isolation rules.</p></div>
+      <div class="cyber-card"><h3>Zero-Install Web Portal</h3><p>Responsive browser client running smoothly on Windows, macOS, tablets, and phones.</p></div>
+    </div>
+    <div style="margin-top:32px; display:flex; flex-wrap:wrap; gap:12px;">
+      <a href="mailto:ayanshamsi99072@gmail.com?subject=Altitude%20Campus%20ERP%20Demo%20Request" class="btn-cyber-primary">Request for Demo →</a>
+      <a href="obsidian-tech.html" class="btn-cyber-sec">Obsidian Tech Studio →</a>
+      <a href="ayan-portfolio.html" class="btn-cyber-sec">Founder: Ayan Shamsi →</a>
+    </div>
+  </section>
+
+  <div class="lb-bg" id="shotLb" onclick="this.classList.remove('open')">
+    <img id="shotLbImg" class="lb-img" src="" alt="Screenshot Preview" />
+  </div>
+
+  <footer class="footer">
+    <span>© 2026 Altitude Campus ERP • Powered by Obsidian Tech.</span>
+    <span>ayanshamsi99072@gmail.com • @obsidiantechofficial.01</span>
+  </footer>
+
+  <script>
+    function toggleTheme() {
+      const h = document.documentElement;
+      h.setAttribute('data-theme', h.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    }
+    function toggleDrawer(open) {
+      document.getElementById('drawer').classList.toggle('open', open);
+      document.getElementById('drawerBg').classList.toggle('open', open);
+    }
+
+    function filterMods(cat, btn) {
+      document.querySelectorAll('#modules .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      let step = 0;
+      document.querySelectorAll('.mod-card').forEach(c => {
+        const show = (cat === 'all' || c.getAttribute('data-cat') === cat);
+        if (show) {
+          c.style.display = 'block';
+          c.style.opacity = '0'; c.style.transform = 'translateY(14px)';
+          setTimeout(() => { c.style.opacity = '1'; c.style.transform = 'translateY(0)'; }, (step++) * 35);
+        } else { c.style.display = 'none'; }
+      });
+    }
+    function filterShots(cat, btn) {
+      document.querySelectorAll('#screenshots .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      let step = 0;
+      document.querySelectorAll('.shot-card').forEach(c => {
+        const show = (cat === 'all' || c.getAttribute('data-shot') === cat);
+        if (show) {
+          c.style.display = 'block';
+          c.style.opacity = '0'; c.style.transform = 'translateY(14px)';
+          setTimeout(() => { c.style.opacity = '1'; c.style.transform = 'translateY(0)'; }, (step++) * 45);
+        } else { c.style.display = 'none'; }
+      });
+    }
+    function zoomShot(card) {
+      const img = card.querySelector('img');
+      if (!img) return;
+      document.getElementById('shotLbImg').src = img.src;
+      document.getElementById('shotLb').classList.add('open');
+    }
+
+    const ROLES = {
+      admin: { title: 'Principal / School Admin', desc: 'Full campus command center with live analytics, fee ledgers, staff management, class creation, and hardened Firestore security rules.', pills: ['Full ERP Control', 'Fee & Payroll', '14 PDF Exports', 'Firestore Rules Enforced'] },
+      teacher: { title: 'Faculty / Class Teacher', desc: 'Class-isolated dashboard for marking attendance, publishing homework, entering exam marks, and posting class notices.', pills: ['Attendance', 'Homework', 'Exam Marks', 'Class Notices'] },
+      student: { title: 'Student Portal', desc: 'Instant access to daily timetable, homework deadlines, attendance percentage, exam report cards, and study materials.', pills: ['Timetable', 'Report Cards', 'Study Material', 'Live Alerts'] },
+      parent: { title: 'Parent Connect', desc: 'Real-time visibility into child attendance, fee receipts, exam performance, and direct school announcements.', pills: ['Attendance Alerts', 'Fee Receipts', 'Progress Reports', 'Notices'] }
+    };
+    function showRole(r, btn) {
+      document.querySelectorAll('#roles .tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const d = ROLES[r], panel = document.querySelector('.role-panel');
+      if (panel) { panel.style.opacity = '0.35'; panel.style.transform = 'translateY(8px)'; }
+      setTimeout(() => {
+        document.getElementById('roleTitle').textContent = d.title;
+        document.getElementById('roleDesc').textContent = d.desc;
+        document.getElementById('rolePills').innerHTML = d.pills.map(p => `<span class="pill">${p}</span>`).join('');
+        if (panel) { panel.style.transition = 'all 0.28s ease'; panel.style.opacity = '1'; panel.style.transform = 'translateY(0)'; }
+      }, 90);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      let lastSY = window.scrollY;
+      window.addEventListener('scroll', () => {
+        const sy = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
+        document.getElementById('scrollLine').style.width = (max > 0 ? Math.min(100, Math.round((sy / max) * 100)) : 0) + '%';
+        window.__skyScrollBoost = (window.__skyScrollBoost || 0) + (sy - lastSY) * 0.0005;
+        lastSY = sy;
+      }, { passive: true });
+
+      window.addEventListener('pointerdown', (e) => {
+        const r = document.createElement('div'); r.className = 'sky-tap-ring';
+        r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
+        document.body.appendChild(r); setTimeout(() => r.remove(), 560);
+      });
+
+      // Slide-in reveals + Telemetry count-up
+      document.querySelectorAll('.cyber-card, .stat-card').forEach((el, i) => {
+        el.classList.add('cyber-reveal');
+        el.style.transitionDelay = ((i % 3) * 65) + 'ms';
+      });
+      const io = new IntersectionObserver((ents) => {
+        ents.forEach(e => {
+          e.target.classList.toggle('in', e.isIntersecting);
+          if (e.isIntersecting) {
+            e.target.querySelectorAll('.count-up').forEach(num => {
+              if (num.dataset.done) return;
+              num.dataset.done = '1';
+              const target = +num.dataset.target, pre = num.dataset.prefix || '', suf = num.dataset.suffix || '';
+              let cur = 0; const step = Math.max(1, target / 24);
+              const iv = setInterval(() => {
+                cur = Math.min(target, cur + step);
+                num.textContent = pre + Math.round(cur) + suf;
+                if (cur >= target) clearInterval(iv);
+              }, 28);
+            });
+          }
+        });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('.cyber-reveal').forEach(el => io.observe(el));
+
+      // Fluid Wave Particle Matrix Background
+      const wm = document.getElementById('waveMatrix'), wctx = wm && wm.getContext('2d');
+      if (wm && wctx) {
+        let wt = 0, mx = 0.5, my = 0.5;
+        const rszW = () => { wm.width = window.innerWidth; wm.height = window.innerHeight; };
+        rszW(); window.addEventListener('resize', rszW);
+        window.addEventListener('pointermove', (e) => { mx = e.clientX / window.innerWidth; my = e.clientY / window.innerHeight; });
+        (function waveLoop() {
+          wt += 0.035;
+          wctx.clearRect(0, 0, wm.width, wm.height);
+          const cols = Math.min(28, Math.floor(wm.width / 46)), rows = 12;
+          for (let ix = 0; ix < cols; ix++) {
+            for (let iy = 0; iy < rows; iy++) {
+              const px = (ix / (cols - 1 || 1)) * wm.width;
+              const baseY = (iy / (rows - 1)) * wm.height;
+              const wave = Math.sin(ix * 0.35 + wt + mx * 3) * 18 + Math.cos(iy * 0.5 + wt * 0.8 + my * 2) * 14;
+              const alpha = 0.15 + 0.25 * (0.5 + 0.5 * Math.sin(ix * 0.4 + wt));
+              wctx.fillStyle = iy % 2 === 0 ? `rgba(56, 189, 248, ${alpha})` : `rgba(125, 211, 252, ${alpha})`;
+              wctx.beginPath(); wctx.arc(px, baseY + wave, 1.9, 0, Math.PI * 2); wctx.fill();
+            }
+          }
+          requestAnimationFrame(waveLoop);
+        })();
+      }
+
+      // Three.js 14-Node Orbiting Module Constellation
+      const box = document.getElementById('constellationBox'), cv = document.getElementById('erpNodes3d');
+      if (box && cv && window.THREE) {
+        const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(45, box.clientWidth / box.clientHeight, 0.1, 100);
+        camera.position.z = 6.2;
+        const renderer = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); renderer.setSize(box.clientWidth, box.clientHeight);
+        scene.add(new THREE.AmbientLight(0xffffff, 1.1), new THREE.PointLight(0x38bdf8, 3.2, 40), new THREE.PointLight(0x7dd3fc, 2.8, 40));
+
+        const core = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.95, 1),
+          new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.45, roughness: 0.15, metalness: 0.6, clearcoat: 1 })
+        );
+        const orbitRing = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.035, 16, 80), new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.75 }));
+        orbitRing.rotation.x = Math.PI / 2.6;
+        const grp = new THREE.Group(); grp.add(core, orbitRing);
+        const nodes = [];
+        for (let i = 0; i < 14; i++) {
+          const ang = (i / 14) * Math.PI * 2;
+          const rad = 1.95 + (i % 3) * 0.35;
+          const node = new THREE.Mesh(
+            new THREE.SphereGeometry(0.16, 20, 20),
+            new THREE.MeshStandardMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0x7dd3fc, emissive: i % 2 === 0 ? 0x38bdf8 : 0x7dd3fc, emissiveIntensity: 0.5 })
+          );
+          node.userData = { ang, rad, yOff: Math.sin(i * 1.3) * 0.85, spd: 0.006 + (i % 4) * 0.002 };
+          nodes.push(node); grp.add(node);
+        }
+        scene.add(grp);
+        window.addEventListener('resize', () => {
+          camera.aspect = box.clientWidth / box.clientHeight; camera.updateProjectionMatrix();
+          renderer.setSize(box.clientWidth, box.clientHeight);
+        });
+        let drag = false, lx = 0, ly = 0;
+        box.addEventListener('pointerdown', (e) => { drag = true; lx = e.clientX; ly = e.clientY; box.setPointerCapture?.(e.pointerId); });
+        box.addEventListener('pointermove', (e) => { if (!drag) return; grp.rotation.y += (e.clientX-lx)*0.01; grp.rotation.x += (e.clientY-ly)*0.01; lx = e.clientX; ly = e.clientY; });
+        box.addEventListener('pointerup', () => { drag = false; });
+        (function loop3d() {
+          const boost = window.__skyScrollBoost || 0;
+          window.__skyScrollBoost = boost * 0.9;
+          const sr = Math.min(1, window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight));
+          camera.position.y = -sr * 0.7; camera.rotation.x = sr * 0.1;
+          core.rotation.y += 0.01 + boost; core.rotation.x += 0.005;
+          orbitRing.rotation.z += 0.015 + boost * 1.4; orbitRing.rotation.y += 0.008;
+          nodes.forEach(n => {
+            n.userData.ang += n.userData.spd + boost * 0.6;
+            n.position.set(Math.cos(n.userData.ang) * n.userData.rad, n.userData.yOff, Math.sin(n.userData.ang) * n.userData.rad);
+          });
+          if (!drag) grp.rotation.y += 0.003;
+          renderer.render(scene, camera); requestAnimationFrame(loop3d);
+        })();
+      }
+
+      // 3D Tilt on Cyber & Screenshot Cards
+      document.querySelectorAll('.cyber-card').forEach(card => {
+        card.addEventListener('pointermove', (e) => {
+          if (e.pointerType !== 'mouse') return;
+          const r = card.getBoundingClientRect();
+          const rx = ((e.clientY - r.top) / r.height - 0.5) * -7;
+          const ry = ((e.clientX - r.left) / r.width - 0.5) * 7;
+          card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+        });
+        card.addEventListener('pointerleave', () => {
+          card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+        });
+      });
+    });
+  </script>
+</body>
+</html>
